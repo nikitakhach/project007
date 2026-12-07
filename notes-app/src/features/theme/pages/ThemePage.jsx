@@ -1,14 +1,25 @@
 import { useThemeStore } from "../store/themeStore";
-import { THEMES } from "../themes";
+import { THEMES, resolveTheme, getContrastRatio } from "../themes";
 import Button from "../../../shared/components/Button/Button";
 import styles from "./ThemePage.module.css";
+
+const MIN_CONTRAST = 4.5;
 
 export default function ThemePage() {
   const themeId = useThemeStore((state) => state.themeId);
   const customColor = useThemeStore((state) => state.customColor);
+  const customTextColor = useThemeStore((state) => state.customTextColor);
   const setTheme = useThemeStore((state) => state.setTheme);
   const setCustomColor = useThemeStore((state) => state.setCustomColor);
+  const setCustomTextColor = useThemeStore((state) => state.setCustomTextColor);
+  const resetTextColor = useThemeStore((state) => state.resetTextColor);
   const resetTheme = useThemeStore((state) => state.resetTheme);
+
+  const baseVars = resolveTheme(themeId, customColor, null).vars;
+  const effectiveBg = baseVars["--bg"];
+  const effectiveText = customTextColor || baseVars["--text"];
+  const contrast = getContrastRatio(effectiveBg, effectiveText);
+  const hasLowContrast = contrast < MIN_CONTRAST;
 
   return (
     <section className={styles.page}>
@@ -45,6 +56,35 @@ export default function ThemePage() {
           <span className={styles.hex}>{customColor}</span>
           {themeId === "custom" && <span className={styles.badge}>Active</span>}
         </div>
+      </div>
+
+      <div className={styles.custom}>
+        <label htmlFor="custom-text-color">Or pick your own text color</label>
+        <div className={styles.customRow}>
+          <input
+            id="custom-text-color"
+            type="color"
+            value={effectiveText}
+            onChange={(e) => setCustomTextColor(e.target.value)}
+          />
+          <span className={styles.hex}>{effectiveText}</span>
+          {customTextColor && <span className={styles.badge}>Active</span>}
+          {customTextColor && (
+            <button
+              type="button"
+              className={styles.linkBtn}
+              onClick={resetTextColor}>
+              Use theme default
+            </button>
+          )}
+        </div>
+
+        {hasLowContrast && (
+          <p className={styles.warning}>
+            This text color is hard to read on the current background. Try a
+            lighter or darker shade.
+          </p>
+        )}
       </div>
 
       <Button type="button" variant="ghost" onClick={resetTheme}>

@@ -87,6 +87,23 @@ const getBrightness = (hex) => {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 };
 
+const getLuminance = (hex) => {
+  const n = parseInt(hex.slice(1), 16);
+  const channels = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((value) => {
+    const c = value / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+};
+
+export const getContrastRatio = (hexA, hexB) => {
+  const a = getLuminance(hexA);
+  const b = getLuminance(hexB);
+  const lighter = Math.max(a, b);
+  const darker = Math.min(a, b);
+  return (lighter + 0.05) / (darker + 0.05);
+};
+
 const buildCustomTheme = (hex) => {
   const isDark = getBrightness(hex) < 0.5;
   const mixWith = isDark ? "white" : "black";
@@ -106,7 +123,22 @@ const buildCustomTheme = (hex) => {
   };
 };
 
-export const resolveTheme = (themeId, customColor) => {
-  if (themeId === "custom") return buildCustomTheme(customColor);
-  return THEMES.find((t) => t.id === themeId) || THEMES[0];
+export const resolveTheme = (themeId, customColor, customTextColor = null) => {
+  const base =
+    themeId === "custom"
+      ? buildCustomTheme(customColor)
+      : THEMES.find((t) => t.id === themeId) || THEMES[0];
+
+  if (!customTextColor) return base;
+
+  const bg = base.vars["--bg"];
+
+  return {
+    ...base,
+    vars: {
+      ...base.vars,
+      "--text": customTextColor,
+      "--text-muted": `color-mix(in srgb, ${customTextColor} 70%, ${bg} 30%)`,
+    },
+  };
 };

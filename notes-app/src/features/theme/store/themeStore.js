@@ -7,11 +7,18 @@ export const useThemeStore = create(
     (set) => ({
       themeId: DEFAULT_THEME_ID,
       customColor: DEFAULT_CUSTOM_COLOR,
+      customTextColor: null,
 
       setTheme: (themeId) => set({ themeId }),
       setCustomColor: (customColor) => set({ themeId: "custom", customColor }),
+      setCustomTextColor: (customTextColor) => set({ customTextColor }),
+      resetTextColor: () => set({ customTextColor: null }),
       resetTheme: () =>
-        set({ themeId: DEFAULT_THEME_ID, customColor: DEFAULT_CUSTOM_COLOR }),
+        set({
+          themeId: DEFAULT_THEME_ID,
+          customColor: DEFAULT_CUSTOM_COLOR,
+          customTextColor: null,
+        }),
     }),
     { name: "theme-storage" },
   ),

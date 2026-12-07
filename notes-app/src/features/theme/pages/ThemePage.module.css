@@ -24,7 +24,9 @@
   border: 2px solid var(--border);
   border-radius: var(--radius);
   cursor: pointer;
-  transition: border-color 0.2s, transform 0.2s;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
 }
 
 .card:hover {
@@ -72,6 +74,7 @@
 .customRow {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
@@ -95,4 +98,22 @@
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
+}
+
+.linkBtn {
+  padding: 0;
+  background: none;
+  color: var(--text-muted);
+  border: none;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.warning {
+  padding: 0.6rem 0.75rem;
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+  border-radius: 8px;
+  font-size: 0.85rem;
 }
