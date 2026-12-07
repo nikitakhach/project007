@@ -1,0 +1,11 @@
+:root {
+  --bg: #140f24;
+  --surface: #1e1633;
+  --surface-2: #2a1f47;
+  --primary: #8b5cf6;
+  --primary-hover: #7c3aed;
+  --text: #ede9fe;
+  --text-muted: #a78bfa;
+  --border: #3b2d63;
+  --radius: 12px;
+}
