@@ -47,6 +47,7 @@ export default function MainLayout() {
           {user ? (
             <>
               <NavLink to="/notes">Notes</NavLink>
+              <NavLink to="/sections">Sections</NavLink>
               <span className={styles.userName}>{user.name}</span>
               <Button variant="ghost" onClick={handleLogout}>
                 Logout

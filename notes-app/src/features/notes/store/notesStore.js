@@ -52,6 +52,14 @@ export const useNotesStore = create((set) => ({
       set({ error: err.message });
     }
   },
+  clearSectionFromNotes: async (sectionId, userId) => {
+    try {
+      const notes = await notesService.clearSection(sectionId, userId);
+      set({ notes });
+    } catch (err) {
+      set({ error: err.message });
+    }
+  },
 
   clearError: () => set({ error: null }),
 }));

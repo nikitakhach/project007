@@ -47,3 +47,26 @@
   text-align: center;
   color: var(--text-muted);
 }
+
+
+.sectionSelect {
+  margin-left: auto;
+  padding: 0.4rem 0.9rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.sectionSelect:focus {
+  border-color: var(--primary);
+}
+
+@media (max-width: 600px) {
+  .sectionSelect {
+    margin-left: 0;
+    width: 100%;
+  }
+}

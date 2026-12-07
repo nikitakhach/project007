@@ -2,7 +2,12 @@ import { Link } from "react-router-dom";
 import Button from "../../../shared/components/Button/Button";
 import styles from "./NoteCard.module.css";
 
-export default function NoteCard({ note, showAuthor = false, onDelete }) {
+export default function NoteCard({
+  note,
+  sectionName,
+  showAuthor = false,
+  onDelete,
+}) {
   const date = new Date(note.createdAt).toLocaleDateString();
 
   return (
@@ -16,6 +21,8 @@ export default function NoteCard({ note, showAuthor = false, onDelete }) {
           {note.visibility}
         </span>
       </div>
+
+      {sectionName && <span className={styles.section}>{sectionName}</span>}
 
       <p className={styles.content}>{note.content}</p>
 

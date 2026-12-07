@@ -6,10 +6,16 @@ import Textarea from "../../../shared/components/Textarea/Textarea";
 import Button from "../../../shared/components/Button/Button";
 import styles from "./NoteForm.module.css";
 
-const emptyValues = { title: "", content: "", visibility: "private" };
+const emptyValues = {
+  title: "",
+  content: "",
+  visibility: "private",
+  sectionId: "",
+};
 
 export default function NoteForm({
   defaultValues = emptyValues,
+  sections = [],
   onSubmit,
   isLoading,
   submitLabel,
@@ -35,6 +41,18 @@ export default function NoteForm({
         error={errors.content?.message}
         {...register("content")}
       />
+
+      <div className={styles.field}>
+        <label className={styles.label}>Section</label>
+        <select className={styles.select} {...register("sectionId")}>
+          <option value="">No section</option>
+          {sections.map((section) => (
+            <option key={section.id} value={section.id}>
+              {section.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <div className={styles.field}>
         <label className={styles.label}>Visibility</label>

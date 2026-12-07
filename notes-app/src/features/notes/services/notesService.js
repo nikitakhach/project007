@@ -29,10 +29,12 @@ const seedNotes = [
 
 const getNotes = () => {
   const raw = localStorage.getItem(NOTES_KEY);
+
   if (!raw) {
     localStorage.setItem(NOTES_KEY, JSON.stringify(seedNotes));
     return seedNotes;
   }
+
   return JSON.parse(raw);
 };
 
@@ -40,14 +42,18 @@ const saveNotes = (notes) =>
   localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
 
 export const notesService = {
+  // Get all notes
   async getAll() {
     await delay(200);
     return getNotes();
   },
 
-  async create({ title, content, visibility }, user) {
+  // Create a new note
+  async create({ title, content, visibility, sectionId }, user) {
     await delay();
+
     const now = new Date().toISOString();
+
     const note = {
       id: crypto.randomUUID(),
       userId: user.id,
@@ -55,15 +61,19 @@ export const notesService = {
       title: title.trim(),
       content: content.trim(),
       visibility,
+      sectionId: sectionId || null,
       createdAt: now,
       updatedAt: now,
     };
+
     saveNotes([note, ...getNotes()]);
     return note;
   },
 
-  async update(id, { title, content, visibility }, userId) {
+  // Update an existing note
+  async update(id, { title, content, visibility, sectionId }, userId) {
     await delay();
+
     const notes = getNotes();
     const note = notes.find((n) => n.id === id);
 
@@ -75,14 +85,18 @@ export const notesService = {
       title: title.trim(),
       content: content.trim(),
       visibility,
+      sectionId: sectionId || null,
       updatedAt: new Date().toISOString(),
     };
+
     saveNotes(notes.map((n) => (n.id === id ? updated : n)));
     return updated;
   },
 
+  // Remove a note
   async remove(id, userId) {
     await delay();
+
     const notes = getNotes();
     const note = notes.find((n) => n.id === id);
 
@@ -91,5 +105,19 @@ export const notesService = {
 
     saveNotes(notes.filter((n) => n.id !== id));
     return id;
+  },
+
+  // Clear all notes from a section (move them to no section)
+  async clearSection(sectionId, userId) {
+    await delay(100);
+
+    const notes = getNotes().map((n) =>
+      n.userId === userId && n.sectionId === sectionId
+        ? { ...n, sectionId: null }
+        : n,
+    );
+
+    saveNotes(notes);
+    return notes;
   },
 };

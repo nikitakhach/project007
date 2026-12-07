@@ -12,4 +12,5 @@ export const noteSchema = yup.object({
     .string()
     .oneOf(["public", "private"])
     .required("Choose visibility"),
+  sectionId: yup.string().nullable(),
 });

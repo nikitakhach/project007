@@ -6,6 +6,7 @@ import ProtectedRoute from "../features/auth/components/ProtectedRoute";
 import PublicNotesPage from "../features/notes/pages/PublicNotesPage";
 import NotesPage from "../features/notes/pages/NotesPage";
 import NoteFormPage from "../features/notes/pages/NoteFormPage";
+import SectionsPage from '../features/sections/pages/SectionsPage';
 
 const router = createBrowserRouter([
   {
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
           { path: "notes", element: <NotesPage /> },
           { path: "notes/new", element: <NoteFormPage /> },
           { path: "notes/:id/edit", element: <NoteFormPage /> },
+          { path: "sections", element: <SectionsPage /> },
         ],
       },
     ],
