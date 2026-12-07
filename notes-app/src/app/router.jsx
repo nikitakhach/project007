@@ -6,18 +6,23 @@ import ProtectedRoute from "../features/auth/components/ProtectedRoute";
 import PublicNotesPage from "../features/notes/pages/PublicNotesPage";
 import NotesPage from "../features/notes/pages/NotesPage";
 import NoteFormPage from "../features/notes/pages/NoteFormPage";
-import SectionsPage from '../features/sections/pages/SectionsPage';
+import SectionsPage from "../features/sections/pages/SectionsPage";
 import TodosPage from "../features/todos/pages/TodosPage";
 import JournalPage from "../features/journal/pages/JournalPage";
+import ThemePage from "../features/theme/pages/ThemePage";
+import NotFoundPage from "../shared/pages/NotFoundPage";
+import ErrorPage from "../shared/pages/ErrorPage";
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <MainLayout />,
+    errorElement: <ErrorPage />,
     children: [
       { index: true, element: <PublicNotesPage /> },
       { path: "login", element: <LoginPage /> },
       { path: "register", element: <RegisterPage /> },
+      { path: "theme", element: <ThemePage /> },
       {
         element: <ProtectedRoute />,
         children: [
@@ -29,6 +34,7 @@ const router = createBrowserRouter([
           { path: "journal", element: <JournalPage /> },
         ],
       },
+      { path: "*", element: <NotFoundPage /> },
     ],
   },
 ]);
