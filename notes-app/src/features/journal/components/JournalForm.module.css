@@ -1,0 +1,70 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.label {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.moods {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.moodList {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.mood input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.moodBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  font-size: 1.6rem;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.moodBox:hover {
+  transform: translateY(-2px);
+}
+
+.mood input:checked + .moodBox {
+  border-color: var(--primary);
+  background: var(--surface-2);
+}
+
+.mood input:focus-visible + .moodBox {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.error {
+  font-size: 0.8rem;
+  color: #f87171;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}

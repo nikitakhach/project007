@@ -7,6 +7,8 @@ import PublicNotesPage from "../features/notes/pages/PublicNotesPage";
 import NotesPage from "../features/notes/pages/NotesPage";
 import NoteFormPage from "../features/notes/pages/NoteFormPage";
 import SectionsPage from '../features/sections/pages/SectionsPage';
+import TodosPage from "../features/todos/pages/TodosPage";
+import JournalPage from "../features/journal/pages/JournalPage";
 
 const router = createBrowserRouter([
   {
@@ -23,6 +25,8 @@ const router = createBrowserRouter([
           { path: "notes/new", element: <NoteFormPage /> },
           { path: "notes/:id/edit", element: <NoteFormPage /> },
           { path: "sections", element: <SectionsPage /> },
+          { path: "todos", element: <TodosPage /> },
+          { path: "journal", element: <JournalPage /> },
         ],
       },
     ],
