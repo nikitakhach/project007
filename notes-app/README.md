@@ -39,3 +39,9 @@ Supabase backend, file uploads, community, mobile app sync.
 
 ## Development Log
 - Day 1: project setup, structure, router, base layout and theme
+
+
+
+
+
+- Day 2: auth UI (login/register) with react-hook-form + yup, Zustand auth store, protected routes. Auth uses a mock localStorage service (to be replaced by Supabase).
