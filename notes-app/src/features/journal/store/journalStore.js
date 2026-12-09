@@ -3,6 +3,7 @@ import { journalService } from "../services/journalService";
 
 export const useJournalStore = create((set) => ({
   entries: [],
+  trash: [],
   isLoading: false,
   hasLoaded: false,
   error: null,
@@ -14,6 +15,16 @@ export const useJournalStore = create((set) => ({
       set({ entries, hasLoaded: true });
     } catch (err) {
       set({ error: err.message, hasLoaded: true });
+    }
+  },
+
+  fetchTrash: async (userId) => {
+    set({ trash: [] });
+    try {
+      const trash = await journalService.getTrashed(userId);
+      set({ trash });
+    } catch (err) {
+      set({ error: err.message });
     }
   },
 
@@ -47,10 +58,29 @@ export const useJournalStore = create((set) => ({
     }
   },
 
+  // moves to trash
   removeEntry: async (id, userId) => {
     try {
       await journalService.remove(id, userId);
       set((state) => ({ entries: state.entries.filter((e) => e.id !== id) }));
+    } catch (err) {
+      set({ error: err.message });
+    }
+  },
+
+  restoreEntry: async (id, userId) => {
+    try {
+      await journalService.restore(id, userId);
+      set((state) => ({ trash: state.trash.filter((e) => e.id !== id) }));
+    } catch (err) {
+      set({ error: err.message });
+    }
+  },
+
+  deleteEntryForever: async (id, userId) => {
+    try {
+      await journalService.removePermanently(id, userId);
+      set((state) => ({ trash: state.trash.filter((e) => e.id !== id) }));
     } catch (err) {
       set({ error: err.message });
     }

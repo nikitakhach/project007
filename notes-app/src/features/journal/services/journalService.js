@@ -16,7 +16,14 @@ const findOwned = (entries, id, userId) => {
 export const journalService = {
   async getAll(userId) {
     await delay(150);
-    return getEntries().filter((e) => e.userId === userId);
+    return getEntries().filter((e) => e.userId === userId && !e.deletedAt);
+  },
+
+  async getTrashed(userId) {
+    await delay(100);
+    return getEntries()
+      .filter((e) => e.userId === userId && e.deletedAt)
+      .sort((a, b) => new Date(b.deletedAt) - new Date(a.deletedAt));
   },
 
   async create({ mood, content }, userId) {
@@ -27,6 +34,7 @@ export const journalService = {
       userId,
       mood,
       content: content.trim(),
+      deletedAt: null,
       createdAt: now,
       updatedAt: now,
     };
@@ -48,8 +56,26 @@ export const journalService = {
     return updated;
   },
 
+  // Soft delete: moves the entry to trash
   async remove(id, userId) {
     await delay(100);
+    const entries = getEntries();
+    const entry = findOwned(entries, id, userId);
+    const trashed = { ...entry, deletedAt: new Date().toISOString() };
+    saveEntries(entries.map((e) => (e.id === id ? trashed : e)));
+    return id;
+  },
+
+  async restore(id, userId) {
+    const entries = getEntries();
+    const entry = findOwned(entries, id, userId);
+    saveEntries(
+      entries.map((e) => (e.id === id ? { ...entry, deletedAt: null } : e)),
+    );
+    return id;
+  },
+
+  async removePermanently(id, userId) {
     const entries = getEntries();
     findOwned(entries, id, userId);
     saveEntries(entries.filter((e) => e.id !== id));

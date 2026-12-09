@@ -12,6 +12,8 @@ import JournalPage from "../features/journal/pages/JournalPage";
 import ThemePage from "../features/theme/pages/ThemePage";
 import NotFoundPage from "../shared/pages/NotFoundPage";
 import ErrorPage from "../shared/pages/ErrorPage";
+import TrashPage from "../features/trash/pages/TrashPage";
+
 
 const router = createBrowserRouter([
   {
@@ -32,6 +34,7 @@ const router = createBrowserRouter([
           { path: "sections", element: <SectionsPage /> },
           { path: "todos", element: <TodosPage /> },
           { path: "journal", element: <JournalPage /> },
+          { path: "trash", element: <TrashPage /> },
         ],
       },
       { path: "*", element: <NotFoundPage /> },

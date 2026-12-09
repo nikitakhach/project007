@@ -3,6 +3,7 @@ import { notesService } from "../services/notesService";
 
 export const useNotesStore = create((set) => ({
   notes: [],
+  trash: [],
   isLoading: false,
   hasLoaded: false,
   error: null,
@@ -14,6 +15,16 @@ export const useNotesStore = create((set) => ({
       set({ notes, isLoading: false, hasLoaded: true });
     } catch (err) {
       set({ error: err.message, isLoading: false, hasLoaded: true });
+    }
+  },
+
+  fetchTrash: async (userId) => {
+    set({ trash: [] });
+    try {
+      const trash = await notesService.getTrashed(userId);
+      set({ trash });
+    } catch (err) {
+      set({ error: err.message });
     }
   },
 
@@ -44,6 +55,7 @@ export const useNotesStore = create((set) => ({
     }
   },
 
+  // moves to trash
   removeNote: async (id, userId) => {
     try {
       await notesService.remove(id, userId);
@@ -52,6 +64,25 @@ export const useNotesStore = create((set) => ({
       set({ error: err.message });
     }
   },
+
+  restoreNote: async (id, userId) => {
+    try {
+      await notesService.restore(id, userId);
+      set((state) => ({ trash: state.trash.filter((n) => n.id !== id) }));
+    } catch (err) {
+      set({ error: err.message });
+    }
+  },
+
+  deleteNoteForever: async (id, userId) => {
+    try {
+      await notesService.removePermanently(id, userId);
+      set((state) => ({ trash: state.trash.filter((n) => n.id !== id) }));
+    } catch (err) {
+      set({ error: err.message });
+    }
+  },
+
   clearSectionFromNotes: async (sectionId, userId) => {
     try {
       const notes = await notesService.clearSection(sectionId, userId);

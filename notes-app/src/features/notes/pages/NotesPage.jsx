@@ -57,7 +57,7 @@ export default function NotesPage() {
   );
 
   const handleDelete = async (id) => {
-    if (window.confirm("Delete this note?")) {
+    if (window.confirm("Move this note to trash?")) {
       await removeNote(id, user.id);
     }
   };

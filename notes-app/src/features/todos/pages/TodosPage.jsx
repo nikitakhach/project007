@@ -4,6 +4,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useAuthStore } from "../../auth/store/authStore";
 import { useTodosStore } from "../store/todosStore";
 import { todoSchema } from "../schemas/todoSchema";
+import TodoItem from "../components/TodoItem";
 import Input from "../../../shared/components/Input/Input";
 import Button from "../../../shared/components/Button/Button";
 import styles from "./TodosPage.module.css";
@@ -18,6 +19,7 @@ export default function TodosPage() {
   const error = useTodosStore((state) => state.error);
   const fetchTodos = useTodosStore((state) => state.fetchTodos);
   const addTodo = useTodosStore((state) => state.addTodo);
+  const editTodo = useTodosStore((state) => state.editTodo);
   const toggleTodo = useTodosStore((state) => state.toggleTodo);
   const removeTodo = useTodosStore((state) => state.removeTodo);
   const clearDone = useTodosStore((state) => state.clearDone);
@@ -101,7 +103,8 @@ export default function TodosPage() {
           <button
             type="button"
             className={styles.clearBtn}
-            onClick={() => clearDone(user.id)}>
+            onClick={() => clearDone(user.id)}
+            title="Completed tasks go to trash">
             Clear completed
           </button>
         )}
@@ -117,25 +120,13 @@ export default function TodosPage() {
 
       <ul className={styles.list}>
         {visibleTodos.map((todo) => (
-          <li key={todo.id} className={styles.item}>
-            <label className={styles.check}>
-              <input
-                type="checkbox"
-                checked={todo.done}
-                onChange={() => toggleTodo(todo.id, user.id)}
-              />
-              <span className={todo.done ? styles.doneText : ""}>
-                {todo.text}
-              </span>
-            </label>
-            <button
-              type="button"
-              className={styles.deleteBtn}
-              onClick={() => removeTodo(todo.id, user.id)}
-              aria-label="Delete task">
-              ✕
-            </button>
-          </li>
+          <TodoItem
+            key={todo.id}
+            todo={todo}
+            onToggle={(id) => toggleTodo(id, user.id)}
+            onEdit={(id, data) => editTodo(id, data, user.id)}
+            onDelete={(id) => removeTodo(id, user.id)}
+          />
         ))}
       </ul>
     </section>

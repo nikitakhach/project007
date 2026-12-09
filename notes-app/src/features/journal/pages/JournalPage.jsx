@@ -32,7 +32,7 @@ export default function JournalPage() {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Delete this journal entry?")) {
+    if (window.confirm("Move this entry to trash?")) {
       await removeEntry(id, user.id);
     }
   };

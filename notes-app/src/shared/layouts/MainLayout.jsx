@@ -65,6 +65,7 @@ export default function MainLayout() {
               <NavLink to="/sections">Sections</NavLink>
               <NavLink to="/todos">To-do</NavLink>
               <NavLink to="/journal">Journal</NavLink>
+              <NavLink to="/trash">Trash</NavLink>
               <NavLink to="/theme">Theme</NavLink>
               <span className={styles.userName}>{user.name}</span>
               <Button variant="ghost" onClick={handleLogout}>

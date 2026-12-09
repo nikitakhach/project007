@@ -16,7 +16,14 @@ const findOwned = (todos, id, userId) => {
 export const todosService = {
   async getAll(userId) {
     await delay();
-    return getTodos().filter((t) => t.userId === userId);
+    return getTodos().filter((t) => t.userId === userId && !t.deletedAt);
+  },
+
+  async getTrashed(userId) {
+    await delay(100);
+    return getTodos()
+      .filter((t) => t.userId === userId && t.deletedAt)
+      .sort((a, b) => new Date(b.deletedAt) - new Date(a.deletedAt));
   },
 
   async create({ text }, userId) {
@@ -26,10 +33,20 @@ export const todosService = {
       userId,
       text: text.trim(),
       done: false,
+      deletedAt: null,
       createdAt: new Date().toISOString(),
     };
     saveTodos([todo, ...getTodos()]);
     return todo;
+  },
+
+  async update(id, { text }, userId) {
+    await delay(100);
+    const todos = getTodos();
+    const todo = findOwned(todos, id, userId);
+    const updated = { ...todo, text: text.trim() };
+    saveTodos(todos.map((t) => (t.id === id ? updated : t)));
+    return updated;
   },
 
   async toggle(id, userId) {
@@ -40,16 +57,40 @@ export const todosService = {
     return updated;
   },
 
+  // Soft delete: moves the task to trash
   async remove(id, userId) {
+    const todos = getTodos();
+    const todo = findOwned(todos, id, userId);
+    const trashed = { ...todo, deletedAt: new Date().toISOString() };
+    saveTodos(todos.map((t) => (t.id === id ? trashed : t)));
+    return id;
+  },
+
+  // Moves all completed tasks to trash
+  async clearDone(userId) {
+    const now = new Date().toISOString();
+    const todos = getTodos().map((t) =>
+      t.userId === userId && t.done && !t.deletedAt
+        ? { ...t, deletedAt: now }
+        : t,
+    );
+    saveTodos(todos);
+    return todos.filter((t) => t.userId === userId && !t.deletedAt);
+  },
+
+  async restore(id, userId) {
+    const todos = getTodos();
+    const todo = findOwned(todos, id, userId);
+    saveTodos(
+      todos.map((t) => (t.id === id ? { ...todo, deletedAt: null } : t)),
+    );
+    return id;
+  },
+
+  async removePermanently(id, userId) {
     const todos = getTodos();
     findOwned(todos, id, userId);
     saveTodos(todos.filter((t) => t.id !== id));
     return id;
-  },
-
-  async clearDone(userId) {
-    const todos = getTodos().filter((t) => !(t.userId === userId && t.done));
-    saveTodos(todos);
-    return todos.filter((t) => t.userId === userId);
   },
 };

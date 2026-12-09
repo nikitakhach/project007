@@ -29,31 +29,39 @@ const seedNotes = [
 
 const getNotes = () => {
   const raw = localStorage.getItem(NOTES_KEY);
-
   if (!raw) {
     localStorage.setItem(NOTES_KEY, JSON.stringify(seedNotes));
     return seedNotes;
   }
-
   return JSON.parse(raw);
 };
 
 const saveNotes = (notes) =>
   localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
 
+const findOwned = (notes, id, userId) => {
+  const note = notes.find((n) => n.id === id);
+  if (!note) throw new Error("Note not found");
+  if (note.userId !== userId) throw new Error("This note is not yours");
+  return note;
+};
+
 export const notesService = {
-  // Get all notes
   async getAll() {
     await delay(200);
-    return getNotes();
+    return getNotes().filter((n) => !n.deletedAt);
   },
 
-  // Create a new note
+  async getTrashed(userId) {
+    await delay(100);
+    return getNotes()
+      .filter((n) => n.userId === userId && n.deletedAt)
+      .sort((a, b) => new Date(b.deletedAt) - new Date(a.deletedAt));
+  },
+
   async create({ title, content, visibility, sectionId }, user) {
     await delay();
-
     const now = new Date().toISOString();
-
     const note = {
       id: crypto.randomUUID(),
       userId: user.id,
@@ -62,23 +70,20 @@ export const notesService = {
       content: content.trim(),
       visibility,
       sectionId: sectionId || null,
+      deletedAt: null,
       createdAt: now,
       updatedAt: now,
     };
-
     saveNotes([note, ...getNotes()]);
     return note;
   },
 
-  // Update an existing note
   async update(id, { title, content, visibility, sectionId }, userId) {
     await delay();
-
     const notes = getNotes();
-    const note = notes.find((n) => n.id === id);
+    const note = findOwned(notes, id, userId);
 
-    if (!note) throw new Error("Note not found");
-    if (note.userId !== userId) throw new Error("You cannot edit this note");
+    if (note.deletedAt) throw new Error("Note not found");
 
     const updated = {
       ...note,
@@ -88,36 +93,44 @@ export const notesService = {
       sectionId: sectionId || null,
       updatedAt: new Date().toISOString(),
     };
-
     saveNotes(notes.map((n) => (n.id === id ? updated : n)));
     return updated;
   },
 
-  // Remove a note
+  // Soft delete: moves the note to trash
   async remove(id, userId) {
-    await delay();
-
+    await delay(150);
     const notes = getNotes();
-    const note = notes.find((n) => n.id === id);
+    const note = findOwned(notes, id, userId);
+    const trashed = { ...note, deletedAt: new Date().toISOString() };
+    saveNotes(notes.map((n) => (n.id === id ? trashed : n)));
+    return id;
+  },
 
-    if (!note) throw new Error("Note not found");
-    if (note.userId !== userId) throw new Error("You cannot delete this note");
+  async restore(id, userId) {
+    const notes = getNotes();
+    const note = findOwned(notes, id, userId);
+    saveNotes(
+      notes.map((n) => (n.id === id ? { ...note, deletedAt: null } : n)),
+    );
+    return id;
+  },
 
+  async removePermanently(id, userId) {
+    const notes = getNotes();
+    findOwned(notes, id, userId);
     saveNotes(notes.filter((n) => n.id !== id));
     return id;
   },
 
-  // Clear all notes from a section (move them to no section)
   async clearSection(sectionId, userId) {
     await delay(100);
-
     const notes = getNotes().map((n) =>
       n.userId === userId && n.sectionId === sectionId
         ? { ...n, sectionId: null }
         : n,
     );
-
     saveNotes(notes);
-    return notes;
+    return notes.filter((n) => !n.deletedAt);
   },
 };
